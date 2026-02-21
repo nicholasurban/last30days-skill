@@ -3,7 +3,7 @@ name: trend-research
 version: "2.1"
 description: "Research a topic across Reddit, X, YouTube, and the web. Also triggered by 'trends'. Sources: Reddit, X, YouTube, web. Become an expert and write copy-paste-ready prompts."
 argument-hint: 'trend-research AI video tools, trends best project management tools'
-allowed-tools: Bash, Read, Write, AskUserQuestion, WebSearch
+allowed-tools: Bash, Read, Write, AskUserQuestion, WebSearch, mcp__reddit__search_reddit, mcp__youtube__searchVideos, mcp__youtube__getVideoDetails, mcp__youtube__getTranscripts
 homepage: https://github.com/mvanhorn/last30days-skill
 user-invocable: true
 disable-model-invocation: true
@@ -82,12 +82,35 @@ This text MUST appear before you call any tools. It confirms to the user that yo
 
 ## Research Execution
 
-**Step 1: Run the research script (FOREGROUND — do NOT background this)**
+Research uses THREE parallel sources. Steps 1-3 can run concurrently.
 
-**CRITICAL: Run this command in the FOREGROUND with a 5-minute timeout. Do NOT use run_in_background. The full output contains Reddit, X, AND YouTube data that you need to read completely.**
+### Step 1: Search Reddit via MCP (no API key needed)
+
+Use the `mcp__reddit__search_reddit` tool to search Reddit. Run **two searches** in parallel:
+
+1. **Broad search**: `query="{TOPIC}"`, `sort="relevance"`, `time_filter="month"`, `limit=25`, `type="link"`
+2. **Top posts**: `query="{TOPIC}"`, `sort="top"`, `time_filter="month"`, `limit=25`, `type="link"`
+
+Deduplicate by URL. For the top 5-8 most upvoted threads, note the subreddit, score, comment count, and title. These are your Reddit items — they come with real engagement data (upvotes, comments) which should be weighted HIGHER than web results.
+
+### Step 2: Search YouTube via MCP (no API key needed)
+
+Use the `mcp__youtube__searchVideos` tool:
+
+`query="{TOPIC}"`, `order="relevance"`, `recency="pastMonth"`, `maxResults=15`
+
+Then use `mcp__youtube__getVideoDetails` with the returned videoIds to get view counts, like counts, and publish dates.
+
+For the top 3-5 videos by view count, use `mcp__youtube__getTranscripts` with `format="key_segments"` to get intro hooks and conclusions.
+
+These are your YouTube items — weight them HIGH (views, likes, and transcript content give strong signals).
+
+### Step 3: Run the research script for X/Twitter (FOREGROUND)
+
+**CRITICAL: Run this command in the FOREGROUND with a 5-minute timeout.**
 
 ```bash
-# Find skill root — works in repo checkout, Claude Code, or Codex install
+# Find skill root
 for dir in \
   "." \
   "${CLAUDE_PLUGIN_ROOT:-}" \
@@ -103,19 +126,14 @@ if [ -z "${SKILL_ROOT:-}" ]; then
   exit 1
 fi
 
-python3 "${SKILL_ROOT}/scripts/last30days.py" "$ARGUMENTS" --emit=compact
+python3 "${SKILL_ROOT}/scripts/last30days.py" "$ARGUMENTS" --sources=x --emit=compact
 ```
 
-Use a **timeout of 300000** (5 minutes) on the Bash call. The script typically takes 1-3 minutes.
+Use a **timeout of 300000** (5 minutes). The script handles X search via Bird CLI or xAI API.
 
-The script will automatically:
-- Detect available API keys
-- Run Reddit/X/YouTube searches
-- Output ALL results including YouTube transcripts
+**Note:** If the script reports X is unavailable (no Bird CLI or XAI_API_KEY), that's OK — Reddit and YouTube via MCP are the primary sources. The script may also report Reddit/YouTube as skipped — ignore those warnings since we handle them via MCP above.
 
-**Read the ENTIRE output.** It contains THREE data sections in this order: Reddit items, X items, and YouTube items. If you miss the YouTube section, you will produce incomplete stats.
-
-**YouTube items in the output look like:** `**{video_id}** (score:N) {channel_name} [N views, N likes]` followed by a title, URL, and optional transcript snippet. Count them and include them in your synthesis and stats block.
+**Read the script output** for any X items it found.
 
 ---
 
@@ -482,21 +500,19 @@ Want another prompt? Just tell me what you're creating next.
 ## Security & Permissions
 
 **What this skill does:**
-- Sends search queries to OpenAI's Responses API (`api.openai.com`) for Reddit discovery
-- Sends search queries to Twitter's GraphQL API (via browser cookie auth) or xAI's API (`api.x.ai`) for X search
-- Runs `yt-dlp` locally for YouTube search and transcript extraction (no API key, public data)
+- Searches Reddit via `mcp__reddit__search_reddit` MCP tool (no API key needed, read-only)
+- Searches YouTube via `mcp__youtube__searchVideos`, `getVideoDetails`, `getTranscripts` MCP tools (no API key needed, read-only)
+- Sends search queries to Twitter's GraphQL API (via browser cookie auth) or xAI's API (`api.x.ai`) for X search (via script)
 - Optionally sends search queries to Brave Search API, Parallel AI API, or OpenRouter API for web search
-- Fetches public Reddit thread data from `reddit.com` for engagement metrics
 - Stores research findings in local SQLite database (watchlist mode only)
 
 **What this skill does NOT do:**
 - Does not post, like, or modify content on any platform
-- Does not access your Reddit, X, or YouTube accounts
-- Does not share API keys between providers (OpenAI key only goes to api.openai.com, etc.)
+- Does not access your Reddit, X, or YouTube accounts for write operations
+- Does not share API keys between providers
 - Does not log, cache, or write API keys to output files
-- Does not send data to any endpoint not listed above
 - Cannot be invoked autonomously by the agent (`disable-model-invocation: true`)
 
-**Bundled scripts:** `scripts/last30days.py` (main research engine), `scripts/lib/` (search, enrichment, rendering modules), `scripts/lib/vendor/bird-search/` (vendored X search client, MIT licensed)
+**Bundled scripts:** `scripts/last30days.py` (X search engine), `scripts/lib/` (search, enrichment, rendering modules), `scripts/lib/vendor/bird-search/` (vendored X search client, MIT licensed)
 
 Review scripts before first use to verify behavior.
