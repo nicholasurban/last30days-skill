@@ -11,12 +11,9 @@ metadata:
   clawdbot:
     emoji: "📰"
     requires:
-      env:
-        - OPENAI_API_KEY
       bins:
         - node
         - python3
-    primaryEnv: OPENAI_API_KEY
     files:
       - "scripts/*"
     homepage: https://github.com/mvanhorn/last30days-skill
@@ -84,14 +81,23 @@ This text MUST appear before you call any tools. It confirms to the user that yo
 
 Research uses THREE parallel sources. Steps 1-3 can run concurrently.
 
-### Step 1: Search Reddit via MCP (no API key needed)
+### Step 1: Search Reddit (MCP with WebSearch fallback)
 
-Use the `mcp__reddit__search_reddit` tool to search Reddit. Run **two searches** in parallel:
+**Try MCP first:** Use `mcp__reddit__search_reddit` to search Reddit. Run **two searches** in parallel:
 
 1. **Broad search**: `query="{TOPIC}"`, `sort="relevance"`, `time_filter="month"`, `limit=25`, `type="link"`
 2. **Top posts**: `query="{TOPIC}"`, `sort="top"`, `time_filter="month"`, `limit=25`, `type="link"`
 
-Deduplicate by URL. For the top 5-8 most upvoted threads, note the subreddit, score, comment count, and title. These are your Reddit items — they come with real engagement data (upvotes, comments) which should be weighted HIGHER than web results.
+Deduplicate by URL. For the top 5-8 most upvoted threads, note the subreddit, score, comment count, and title.
+
+**If MCP fails** (any error from `mcp__reddit__search_reddit`), immediately fall back to WebSearch:
+
+1. `WebSearch` query: `site:reddit.com {TOPIC}`
+2. `WebSearch` query: `reddit {TOPIC} recommendations discussion`
+
+Extract thread titles, subreddits, and URLs from the search results. You won't have upvote/comment counts from WebSearch, so note "engagement data unavailable" in the stats.
+
+These are your Reddit items — when from MCP they come with real engagement data (upvotes, comments) which should be weighted HIGHER than web results.
 
 ### Step 2: Search YouTube via MCP (no API key needed)
 
