@@ -810,9 +810,9 @@ def main():
         "--days",
         type=int,
         default=30,
-        choices=range(1, 31),
+        choices=range(1, 121),
         metavar="N",
-        help="Number of days to look back (1-30, default: 30)",
+        help="Number of days to look back (1-120, default: 30)",
     )
     parser.add_argument(
         "--store",

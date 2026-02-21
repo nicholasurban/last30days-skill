@@ -33,7 +33,7 @@ BANNER = f"""{Colors.PURPLE}{Colors.BOLD}
 {Colors.RESET}{Colors.DIM}  30 days of research. 30 seconds of work.{Colors.RESET}
 """
 
-MINI_BANNER = f"""{Colors.PURPLE}{Colors.BOLD}/last30days{Colors.RESET} {Colors.DIM}· researching...{Colors.RESET}"""
+MINI_BANNER = f"""{Colors.PURPLE}{Colors.BOLD}/trend-research{Colors.RESET} {Colors.DIM}· researching...{Colors.RESET}"""
 
 # Fun status messages for each phase
 REDDIT_MESSAGES = [
@@ -106,13 +106,13 @@ I just researched that for you. Here's what I've got right now:
 You can unlock more sources with API keys — just ask me how and I'll walk you through it. More sources means better research, but it works fine as-is.
 
 Some examples of what you can do:
-- "last30 what are people saying about Figma"
-- "last30 watch my biggest competitor every week"
-- "last30 watch Peter Steinberger every 30 days"
-- "last30 watch AI video tools monthly"
-- "last30 what have you found about AI video?"
+- "trends what are people saying about Figma"
+- "trends watch my biggest competitor every week"
+- "trends watch Peter Steinberger every 30 days"
+- "trends watch AI video tools monthly"
+- "trends what have you found about AI video?"
 
-Just start with "last30" and talk to me like normal.
+Just start with "trends" and talk to me like normal.
 """
 
 # Shorter promo for single missing key
@@ -211,7 +211,7 @@ class ProgressDisplay:
             sys.stderr.write(f"{Colors.DIM}Topic: {Colors.RESET}{Colors.BOLD}{self.topic}{Colors.RESET}\n\n")
         else:
             # Simple text for non-TTY
-            sys.stderr.write(f"/last30days · researching: {self.topic}\n")
+            sys.stderr.write(f"/trend-research · researching: {self.topic}\n")
         sys.stderr.flush()
 
     def start_reddit(self):
@@ -360,7 +360,7 @@ def show_diagnostic_banner(diag: dict):
 
     if IS_TTY:
         lines.append(f"{Colors.DIM}┌─────────────────────────────────────────────────────┐{Colors.RESET}")
-        lines.append(f"{Colors.DIM}│{Colors.RESET} {Colors.BOLD}/last30days v2.1 — Source Status{Colors.RESET}                    {Colors.DIM}│{Colors.RESET}")
+        lines.append(f"{Colors.DIM}│{Colors.RESET} {Colors.BOLD}/trend-research v2.1 — Source Status{Colors.RESET}                    {Colors.DIM}│{Colors.RESET}")
         lines.append(f"{Colors.DIM}│{Colors.RESET}                                                     {Colors.DIM}│{Colors.RESET}")
 
         # Reddit
@@ -404,7 +404,7 @@ def show_diagnostic_banner(diag: dict):
     else:
         # Plain text for non-TTY (Claude Code / Codex)
         lines.append("┌─────────────────────────────────────────────────────┐")
-        lines.append("│ /last30days v2.1 — Source Status                    │")
+        lines.append("│ /trend-research v2.1 — Source Status                    │")
         lines.append("│                                                     │")
 
         if has_openai:

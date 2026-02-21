@@ -1,8 +1,8 @@
 ---
-name: last30days
+name: trend-research
 version: "2.1"
-description: "Research a topic from the last 30 days. Also triggered by 'last30'. Sources: Reddit, X, YouTube, web. Become an expert and write copy-paste-ready prompts."
-argument-hint: 'last30 AI video tools, last30 best project management tools'
+description: "Research a topic across Reddit, X, YouTube, and the web. Also triggered by 'trends'. Sources: Reddit, X, YouTube, web. Become an expert and write copy-paste-ready prompts."
+argument-hint: 'trend-research AI video tools, trends best project management tools'
 allowed-tools: Bash, Read, Write, AskUserQuestion, WebSearch
 homepage: https://github.com/mvanhorn/last30days-skill
 user-invocable: true
@@ -29,7 +29,7 @@ metadata:
       - prompts
 ---
 
-# last30days v2.1: Research Any Topic from the Last 30 Days
+# trend-research v2.1: Research Any Topic Across Reddit, X, YouTube & Web
 
 Research ANY topic across Reddit, X, YouTube, and the web. Surface what people are actually discussing, recommending, and debating right now.
 
@@ -64,7 +64,7 @@ Common patterns:
 **DISPLAY your parsing to the user.** Before running any tools, output:
 
 ```
-I'll research {TOPIC} across Reddit, X, and the web to find what's been discussed in the last 30 days.
+I'll research {TOPIC} across Reddit, X, and the web to find what's been discussed recently.
 
 Parsed intent:
 - TOPIC = {TOPIC}
@@ -91,6 +91,7 @@ This text MUST appear before you call any tools. It confirms to the user that yo
 for dir in \
   "." \
   "${CLAUDE_PLUGIN_ROOT:-}" \
+  "$HOME/.claude/skills/trend-research" \
   "$HOME/.claude/skills/last30days" \
   "$HOME/.agents/skills/last30days" \
   "$HOME/.codex/skills/last30days"; do
@@ -154,7 +155,7 @@ For ALL query types:
 - **DO NOT output "Sources:" list** - this is noise, we'll show stats at the end
 
 **Options** (passed through from user's command):
-- `--days=N` → Look back N days instead of 30 (e.g., `--days=7` for weekly roundup)
+- `--days=N` → Look back N days instead of 30 (1-120, e.g., `--days=7` for weekly, `--days=90` for quarterly)
 - `--quick` → Faster, fewer sources (8-12 each)
 - (default) → Balanced (20-30 each)
 - `--deep` → Comprehensive (50-70 Reddit, 40-60 X)
@@ -358,7 +359,7 @@ I'm now an expert on {TOPIC}. Some things I can help with:
 
 **Example invitations (to show the quality bar):**
 
-For `/last30days nano banana pro prompts for Gemini`:
+For `/trend-researchnano banana pro prompts for Gemini`:
 > I'm now an expert on Nano Banana Pro for Gemini. What do you want to make? For example:
 > - Photorealistic product shots with natural lighting (the most requested style right now)
 > - Logo designs with embedded text (Gemini's new strength per the research)
@@ -366,13 +367,13 @@ For `/last30days nano banana pro prompts for Gemini`:
 >
 > Just describe your vision and I'll write a prompt you can paste straight into Gemini.
 
-For `/last30days kanye west` (GENERAL):
+For `/trend-researchkanye west` (GENERAL):
 > I'm now an expert on Kanye West. Some things I can help with:
 > - What's the real story behind the apology letter — genuine or PR move?
 > - Break down the BULLY tracklist reactions and what fans are expecting
 > - Compare how Reddit vs X are reacting to the Bianca narrative
 
-For `/last30days war in Iran` (NEWS):
+For `/trend-researchwar in Iran` (NEWS):
 > I'm now an expert on the Iran situation. Some things you could ask:
 > - What are the realistic escalation scenarios from here?
 > - How is this playing differently in US vs international media?
